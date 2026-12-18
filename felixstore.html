@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2874f0">
+<title>Felix Store</title>
+<style>
+:root{--blue:#2874f0;--ink:#202124;--muted:#70757a;--bg:#f1f3f6;--green:#16834a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:78px}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:white;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0002}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.5px}.logo span{color:#ffe500}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:12px}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.page{display:none;padding:15px;max-width:850px;margin:auto}.page.active{display:block}
+.banner{background:linear-gradient(120deg,#1763d5,#69b8ff);color:white;padding:27px 20px;border-radius:14px;margin:4px 0 20px}
+.banner h1{margin:0 0 9px;font-size:26px}.banner p{margin:5px 0;line-height:1.5}
+h2{font-size:20px;margin:18px 0 14px}h3{margin:0 0 8px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;padding:12px;border-radius:12px;min-width:0}
+.product-art{height:125px;border-radius:9px;background:linear-gradient(145deg,#eef4ff,#dce9ff);display:grid;place-items:center;position:relative;overflow:hidden}
+.css-product{width:66px;height:66px;position:relative;display:block}
+.css-product:before,.css-product:after{content:"";position:absolute;display:block}
+.art-headphones:before{width:42px;height:42px;border:7px solid #2874f0;border-bottom-color:transparent;border-radius:28px 28px 12px 12px;left:5px;top:5px}
+.art-headphones:after{width:12px;height:23px;background:#174ea6;border-radius:7px;left:1px;top:32px;box-shadow:44px 0 #174ea6}
+.art-watch:before{width:30px;height:38px;border:6px solid #2874f0;border-radius:10px;left:12px;top:12px;box-shadow:0 -18px 0 -7px #174ea6,0 18px 0 -7px #174ea6}
+.art-watch:after{width:10px;height:10px;border:3px solid #174ea6;border-radius:50%;left:28px;top:26px}
+.art-speaker:before{width:38px;height:52px;background:#2874f0;border-radius:10px;left:14px;top:7px;box-shadow:inset 0 0 0 4px #174ea6}
+.art-speaker:after{width:20px;height:20px;border:4px solid #dce9ff;border-radius:50%;left:23px;top:22px;box-shadow:0 0 0 2px #174ea6}
+.art-charger:before{width:34px;height:42px;background:#2874f0;border-radius:8px;left:16px;top:17px}
+.art-charger:after{width:5px;height:12px;background:#174ea6;left:23px;top:7px;box-shadow:15px 0 #174ea6}
+.art-mouse:before{width:34px;height:48px;background:#2874f0;border-radius:18px 18px 15px 15px;left:16px;top:8px}
+.art-mouse:after{width:3px;height:16px;background:#dce9ff;left:32px;top:10px}
+.art-keyboard:before{width:58px;height:34px;background:#2874f0;border-radius:6px;left:4px;top:18px;box-shadow:inset 0 0 0 4px #174ea6}
+.art-keyboard:after{width:42px;height:3px;background:#dce9ff;left:12px;top:28px;box-shadow:0 8px #dce9ff,0 16px #dce9ff}
+.product h3{font-size:14px;margin:10px 0 7px;min-height:32px}
+.stock-label{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;background:#e8f5ed;color:#137443;font-size:11px;font-weight:800;margin:0 0 9px}.stock-label.sold{background:#fff0ef;color:#b3261e}.stock-label.unset{background:#fff6df;color:#875500}
+.price{color:var(--green);font-weight:700;margin:0 0 10px}.old{color:#999;text-decoration:line-through;font-size:12px;margin-left:5px}
+.add,.primary{background:var(--blue);color:white;width:100%;font-weight:700}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;z-index:10;background:white;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002}
+.nav-btn{background:transparent;color:#777;font-size:12px;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 6px;position:relative;min-width:0}
+.nav-btn span{font-size:0}.nav-icon{width:22px;height:22px;display:block;position:relative;color:currentColor}.icon-home:before{content:"";position:absolute;left:3px;top:7px;width:14px;height:12px;border:2px solid currentColor;border-top:0;border-radius:2px}.icon-home:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-left:3px solid currentColor;border-top:3px solid currentColor;transform:rotate(45deg);border-radius:2px}.icon-cart:before{content:"";position:absolute;left:3px;top:4px;width:15px;height:11px;border:2px solid currentColor;border-top:0;transform:skew(-8deg)}.icon-cart:after{content:"••";position:absolute;left:5px;top:11px;font-size:13px;letter-spacing:5px}.icon-user:before{content:"";position:absolute;left:7px;top:1px;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}.icon-user:after{content:"";position:absolute;left:3px;bottom:0;width:17px;height:9px;border:2px solid currentColor;border-radius:10px 10px 3px 3px}.nav-btn.active{color:var(--blue);font-weight:700}
+.cart-badge{position:absolute;top:0;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:10px;background:#e53935;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:800;display:none}
+.cart-badge.has-items{display:block}
+.nav-btn .cart-badge{font-size:10px}
+.icon-orders:before{content:"";position:absolute;left:4px;top:2px;width:14px;height:18px;border:2px solid currentColor;border-radius:3px}
+.icon-orders:after{content:"";position:absolute;left:8px;top:7px;width:7px;height:2px;background:currentColor;box-shadow:0 5px currentColor}
+.card{background:white;padding:16px;border-radius:12px;margin:12px 0}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 5px}
+input,textarea{width:100%;padding:13px;border:1px solid #d8dce2;border-radius:8px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}
+.primary{margin-top:12px}.secondary{background:#edf3ff;color:var(--blue);font-weight:700;width:100%;margin-top:9px}
+.location-btn{background:var(--green);color:white;width:100%;font-weight:700;margin:12px 0}
+.muted{font-size:13px;color:var(--muted);line-height:1.5}
+.notice{background:#edf5ff;color:#31527d;padding:11px;border-radius:8px;font-size:12px;line-height:1.5;margin:10px 0}
+.account-extra{background:#fff;border:1px solid #e5eaf2;border-radius:12px;padding:16px;margin:16px 0;box-shadow:0 3px 12px #1d35570a}
+.account-extra h3{margin:0 0 8px}.account-extra p{font-size:13px;line-height:1.6;color:var(--muted);margin:7px 0}.account-extra .sound-toggle{background:#edf3ff;color:var(--blue);border:1px solid #cfe0ff;min-width:110px}
+.locked{background:#f0f1f3;color:#555;padding:13px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}.locked-pin{font-weight:800;letter-spacing:1px}.lock-mark{width:13px;height:11px;border:2px solid #777;border-radius:3px;display:inline-block;position:relative;margin-right:7px}.lock-mark:before{content:"";position:absolute;width:7px;height:7px;border:2px solid #777;border-bottom:0;border-radius:7px 7px 0 0;left:1px;top:-8px}
+.cart-item{background:white;padding:12px;border-radius:10px;display:flex;gap:12px;margin-bottom:10px}
+.cart-art{width:76px;height:76px;border-radius:9px;background:#eef4ff;display:grid;place-items:center;font-size:35px;flex:none}
+.cart-info{flex:1;min-width:0}.cart-info h3{font-size:14px}.quantity{display:flex;align-items:center;gap:12px;margin-top:8px}.quantity button{background:#eee;padding:5px 12px}
+.remove{background:transparent;color:#d93025;padding:7px 0}
+.summary{background:white;padding:16px;border-radius:10px;margin-top:14px}.summary div{display:flex;justify-content:space-between;margin:11px 0;gap:10px}
+.orange{background:#fb641b;color:white;width:100%;font-weight:700;margin-top:12px}
+.empty{text-align:center;padding:45px 12px;color:var(--muted);background:white;border-radius:12px}.empty .symbol{font-size:48px;margin-bottom:10px}
+.order{background:white;padding:15px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.order p{font-size:13px;line-height:1.5;margin:7px 0}.cancel-box{background:#f7f8fa;border-radius:9px;padding:12px;margin-top:12px}.cancel-box select,.cancel-box textarea{width:100%;padding:11px;border:1px solid #d8dce2;border-radius:8px;font:inherit;background:white;margin:5px 0 9px}.cancel-btn{background:#fff0ef;color:#b3261e;font-weight:700;width:100%;margin-top:5px}.cancelled{color:#b3261e;font-weight:700}.status{color:var(--green);font-weight:700}
+.error{color:#b3261e}.success{color:var(--green)}
+.hidden{display:none!important}
+footer{text-align:center;color:#8a8a8a;font-size:11px;padding:20px}
+
+.admin-top{display:none;background:#174ea6;color:#fff;padding:10px 15px;text-align:center;font-weight:700}
+.admin-top button{background:#fff;color:#174ea6;font-weight:800;padding:9px 16px}
+.admin-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.admin-card{background:#fff;border-radius:12px;padding:15px;margin:12px 0}
+.stock-edit{display:flex;gap:8px;align-items:center;margin-top:10px}.stock-edit input{max-width:115px;margin:0}.stock-edit button{background:#2874f0;color:#fff;font-weight:700;padding:10px}.admin-row{border:1px solid #e2e6ed;border-radius:10px;padding:12px;margin:10px 0;background:#fbfcff}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.admin-actions button{flex:1;min-width:110px;font-weight:700}
+.accept{background:#16834a;color:#fff}.refuse{background:#fff0ef;color:#b3261e}
+.product-photo{width:100%;height:145px;object-fit:cover;border-radius:9px;background:#eef2f8}
+.product-detail{position:fixed;inset:0;z-index:30;background:#f1f3f6;overflow:auto;padding:18px 16px 95px;display:none}
+.product-detail.open{display:block}
+.detail-close{background:#fff;color:#202124;font-weight:700;margin-bottom:12px}
+.detail-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.detail-gallery img{width:100%;height:110px;object-fit:cover;border-radius:9px;background:#e9eef8}
+.detail-price{font-size:23px;color:#16834a;font-weight:800}
+.admin-form input,.admin-form textarea{margin-bottom:7px}
+.admin-form input[type=file]{padding:8px}
+.request-tag{display:inline-block;background:#fff2d8;color:#8a5700;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800}
+.refused-note{background:#fff4e5;color:#875500;padding:10px;border-radius:8px;margin-top:8px}
+
+/* V9 motion and sound controls */
+.sound-toggle{background:#ffffff20;color:#fff;border:1px solid #ffffff70;border-radius:999px;padding:8px 11px;font-size:11px;font-weight:800;letter-spacing:.4px;min-width:82px;transition:background .2s,transform .2s}
+.sound-toggle:active{transform:scale(.94)}
+.page.active{animation:pageIn .28s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.product{transition:transform .22s ease,box-shadow .22s ease;animation:cardIn .42s ease both}
+.product:nth-child(2n){animation-delay:.045s}.product:nth-child(3n){animation-delay:.09s}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.product:active{transform:scale(.985)}
+.product-art img,.product-photo,.detail-gallery img{transition:transform .3s ease}
+.product-art:active img{transform:scale(1.035)}
+button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+button:active:not(:disabled){transform:scale(.975);filter:brightness(.96)}
+.primary,.add,.orange,.location-btn{box-shadow:0 3px 8px #2874f022}
+.card,.admin-card,.order,.summary,.cart-item{animation:softIn .32s ease both}
+@keyframes softIn{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+@media(min-width:650px){.admin-grid{grid-template-columns:1fr 1fr}}
+
+@media(min-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product-art{height:150px}}
+
+/* V12 cinematic FelixStore intro */
+#felixIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#103c85 0%,#07172f 42%,#020711 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#felixIntro.intro-leave{opacity:0;visibility:hidden;pointer-events:none}
+#felixIntro .intro-glow{position:absolute;width:min(78vw,390px);aspect-ratio:1;border:2px solid #268aff;border-radius:50%;box-shadow:0 0 25px #167bff, inset 0 0 30px #167bff55;animation:introRing 1.35s ease-out both}
+#felixIntro .intro-glow:after{content:"";position:absolute;inset:13%;border:2px solid #ffca35;border-radius:50%;border-left-color:transparent;border-bottom-color:transparent;filter:drop-shadow(0 0 8px #ffbf28);transform:rotate(-35deg);animation:introOrbit 1.7s ease-in-out both}
+#felixIntro .intro-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:13px;transform:translateY(12px);animation:introContent .8s .25s ease both}
+#felixIntro .intro-cart{width:112px;height:92px;filter:drop-shadow(0 0 14px #238aff);animation:introCart .95s cubic-bezier(.2,.8,.2,1) both}
+#felixIntro .intro-wordmark{font-size:clamp(36px,10vw,54px);font-weight:900;letter-spacing:-2px;text-shadow:0 0 18px #268aff88;white-space:nowrap;opacity:0;transform:translateY(14px) scale(.94);animation:introWord .65s .9s cubic-bezier(.2,.8,.2,1) forwards}
+#felixIntro .intro-wordmark span{color:#ffd32a}
+#felixIntro .intro-swipe{height:4px;width:0;border-radius:5px;background:linear-gradient(90deg,#258cff,#ffe05b);box-shadow:0 0 15px #2d91ff;animation:introSwipe .55s 1.35s ease-out forwards}
+#felixIntro .intro-floor{position:absolute;bottom:20%;width:70%;height:2px;background:linear-gradient(90deg,transparent,#268aff,#ffd34a,transparent);box-shadow:0 0 25px #258cff;opacity:.8}
+@keyframes introRing{0%{transform:scale(.25);opacity:0}45%{opacity:1}100%{transform:scale(1);opacity:.75}}
+@keyframes introOrbit{0%{transform:rotate(-130deg) scale(.65);opacity:0}100%{transform:rotate(225deg) scale(1);opacity:1}}
+@keyframes introCart{0%{transform:translateX(-120vw) rotate(-12deg);opacity:0}70%{transform:translateX(8px) rotate(2deg);opacity:1}100%{transform:translateX(0) rotate(0);opacity:1}}
+@keyframes introContent{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(12px)}}
+@keyframes introWord{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes introSwipe{to{width:min(72vw,290px)}}
+@media(prefers-reduced-motion:reduce){#felixIntro .intro-glow,#felixIntro .intro-glow:after,#felixIntro .intro-cart,#felixIntro .intro-content,#felixIntro .intro-wordmark,#felixIntro .intro-swipe{animation:none!important;opacity:1!important;transform:none!important;width:min(72vw,290px)}}
+
+</style>
+</head>
+<body>
+
+<div id="felixIntro" aria-label="FelixStore animated intro" role="status">
+  <div class="intro-glow"></div>
+  <div class="intro-content">
+    <svg class="intro-cart" viewBox="0 0 128 104" fill="none" aria-hidden="true">
+      <path d="M8 13h15l12 58h63l15-43H31" stroke="#FFD34A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42 39h58M47 53h48M56 25l8 43M82 25l-3 43" stroke="#EAF5FF" stroke-width="5" stroke-linecap="round"/>
+      <path d="M35 71h64" stroke="#238BFF" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="48" cy="88" r="8" fill="#FFD34A" stroke="#fff" stroke-width="3"/>
+      <circle cx="91" cy="88" r="8" fill="#FFD34A" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div class="intro-wordmark">Felix<span>Store</span></div>
+    <div class="intro-swipe"></div>
+  </div>
+  <div class="intro-floor"></div>
+</div>
+
+<header>
+  <div class="logo">Felix<span>Store</span></div>
+</header>
+<div id="adminTop" class="admin-top"><button type="button" onclick="showPage('admin')">ADMIN DASHBOARD</button></div>
+
+<section id="home" class="page active">
+  <div class="banner">
+    <h1>Welcome to Felix Store!</h1>
+    <p>Useful everyday products, delivered to Zokhawthar.</p>
+    <p>Browse everyday products available in our catalogue.</p>
+  </div>
+  <h2>Popular Products</h2>
+  <div class="products" id="products"></div>
+</section>
+
+<section id="cart" class="page">
+  <h2>My Cart</h2>
+  <div id="cartContent"></div>
+</section>
+
+<section id="orders" class="page">
+  <h2>My Orders</h2>
+  <div id="myOrders"><div class="empty">Log in to view your orders.</div></div>
+</section>
+
+<section id="account" class="page">
+  <h2>My Account</h2>
+  <div id="loggedOut">
+    <div class="card">
+      <h3>Create Account</h3>
+      <p class="muted">Create an account to save your delivery details and place orders.</p>
+      <form id="signupForm">
+        <label for="signupName">Full name</label>
+        <input id="signupName" autocomplete="name" required maxlength="80" placeholder="Enter your full name">
+        <label for="signupPhone">Phone number</label>
+        <input id="signupPhone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Enter your phone number">
+        <label for="signupEmail">Email address</label>
+        <input id="signupEmail" type="email" autocomplete="email" required placeholder="Enter your email">
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+        <h3 style="margin-top:20px">Delivery address</h3>
+        <button class="location-btn" type="button" id="locationButton">AUTO-FILL MY LOCATION</button>
+        <p id="locationMessage" class="muted" aria-live="polite">Allow location access when your browser asks. Check the suggested address and PIN before signing up.</p>
+        <label for="signupAddress">Street / house address</label>
+        <textarea id="signupAddress" autocomplete="street-address" required maxlength="250" placeholder="House number, street or locality"></textarea>
+        <label>Town / village</label>
+        <div class="locked"><strong>Zokhawthar</strong><span><i class="lock-mark" aria-hidden="true"></i>Fixed</span></div>
+        <label>State</label>
+        <div class="locked"><strong>Mizoram</strong><span><i class="lock-mark" aria-hidden="true"></i>Fixed</span></div>
+        <label>PIN code</label>
+        <div class="locked"><strong class="locked-pin">796321</strong><span><i class="lock-mark" aria-hidden="true"></i>Fixed</span></div>
+        <div class="notice">GPS can suggest an address and PIN code, but may be inaccurate or incomplete. Please verify the details yourself. Your town and state are fixed to Zokhawthar, Mizoram.</div>
+        <button class="primary" type="submit" id="signupButton">CREATE ACCOUNT</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Already have an account?</h3>
+      <form id="loginForm">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="email" required placeholder="Email address">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Password">
+        <button class="primary" type="submit">LOGIN</button>
+      </form>
+      <button class="secondary" id="resetButton" type="button">FORGOT PASSWORD?</button>
+    </div>
+  </div>
+
+  <div id="loggedIn" class="hidden">
+    <div class="card">
+      <h3 id="profileName">Welcome!</h3>
+      <p class="muted" id="profileEmail"></p>
+      <p class="muted" id="profilePhone"></p>
+    </div>
+    <button class="primary" style="background:#d93025" id="logoutButton">LOG OUT</button>
+    <button class="secondary" id="anotherAccountButton" type="button">CREATE ANOTHER ACCOUNT</button>
+  </div>
+  <section class="account-extra" aria-labelledby="aboutTitle">
+    <h3 id="aboutTitle">About Us</h3>
+    <p><strong>Felix Store</strong> is a small online shop created by Dingliana,Joseph and Bawia to make everyday products easier to order in Zokhawthar, Mizoram.</p>
+    <p>Our goal is to make browsing and ordering simple, convenient and clear for our local community.</p>
+    <p class="muted">Thank you for supporting Felix Store.</p>
+  </section>
+  <section class="account-extra" aria-labelledby="soundSettingsTitle">
+    <h3 id="soundSettingsTitle">Sound Effects</h3>
+    <p>Turn gentle button and confirmation sounds on or off. Sounds are off by default.</p>
+    <button id="accountSoundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound effects on">SOUND OFF</button>
+  </section>
+  <footer>Felix Store</footer>
+</section>
+
+<section id="admin" class="page">
+  <h2>Felix Store Admin</h2>
+  <div class="notice">Admin access is shown only to laldinglian@gmail.com. Product photos upload to Cloudinary; Firebase Realtime Database stores their image links, product details and stock quantity. Set stock for older products in Published Products before customers can add them to cart.</div>
+  <div class="admin-card">
+    <h3>Upload a product</h3>
+    <form id="productForm" class="admin-form">
+      <label for="productName">Product name</label><input id="productName" required maxlength="90">
+      <label for="productDescription">Product details</label><textarea id="productDescription" required maxlength="1500"></textarea>
+      <label for="productPrice">Selling price (₹)</label><input id="productPrice" type="number" min="1" step="1" required>
+      <label for="productOldPrice">Original price (₹)</label><input id="productOldPrice" type="number" min="1" step="1" required>
+      <label for="productStock">Available quantity</label><input id="productStock" type="number" min="0" step="1" required placeholder="How many items are in stock">
+      <label>Product photos (1 to 3)</label>
+      <input id="productImages" type="file" accept="image/*" multiple required>
+      <p class="muted">Choose up to 3 photos. They are resized, compressed and uploaded securely to the configured Cloudinary unsigned preset.</p>
+      <button class="primary" id="uploadProductButton" type="submit">UPLOAD PRODUCT</button>
+    </form>
+    <p id="productUploadMessage" class="muted" aria-live="polite"></p>
+  </div>
+  <div class="admin-grid">
+    <div class="admin-card"><h3>New order requests</h3><div id="adminOrders">Loading…</div></div>
+    <div class="admin-card"><h3>Cancellation requests</h3><div id="adminCancellations">Loading…</div></div>
+  </div>
+  <div class="admin-card"><h3>Published products</h3><div id="adminProducts">Loading…</div></div>
+</section>
+
+<div id="productDetail" class="product-detail" role="dialog" aria-modal="true" aria-label="Product details">
+  <button class="detail-close" onclick="closeProductDetail()">← Back to shop</button>
+  <div id="productDetailContent"></div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="showPage('home',this)"><span class="nav-icon icon-home" aria-hidden="true"></span>Home</button>
+  <button class="nav-btn cart-nav" data-page="cart" onclick="showPage('cart',this)"><span class="nav-icon icon-cart" aria-hidden="true"></span><span class="cart-label">Cart</span><span id="cartCount" class="cart-badge">0</span></button>
+  <button class="nav-btn" data-page="orders" onclick="showPage('orders',this)"><span class="nav-icon icon-orders" aria-hidden="true"></span>Orders</button>
+  <button class="nav-btn" data-page="account" onclick="showPage('account',this)"><span class="nav-icon icon-user" aria-hidden="true"></span>Account</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+
+// Optional, lightweight synthesized UI sounds. Audio starts only after the visitor enables it.
+let uiSoundEnabled = false;
+let uiAudioContext = null;
+const accountSoundToggle = document.getElementById("accountSoundToggle");
+function syncSoundControls(){
+  [accountSoundToggle].forEach(control=>{
+    if(!control) return;
+    control.textContent=uiSoundEnabled?"SOUND ON":"SOUND OFF";
+    control.setAttribute("aria-pressed",String(uiSoundEnabled));
+    control.setAttribute("aria-label",uiSoundEnabled?"Turn sound effects off":"Turn sound effects on");
+  });
+}
+function setSoundEnabled(enabled){
+  uiSoundEnabled=enabled;
+  syncSoundControls();
+  if(uiSoundEnabled) playUiTone("success");
+}
+function playUiTone(kind="tap"){
+  if(!uiSoundEnabled) return;
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    if(!uiAudioContext) uiAudioContext = new AudioCtx();
+    if(uiAudioContext.state === "suspended") uiAudioContext.resume();
+    const now = uiAudioContext.currentTime;
+    const notes = kind === "success" ? [660,880] : kind === "error" ? [220,165] : [520];
+    notes.forEach((hz,index)=>{
+      const osc=uiAudioContext.createOscillator(), gain=uiAudioContext.createGain();
+      osc.type="sine"; osc.frequency.setValueAtTime(hz,now+index*.09);
+      gain.gain.setValueAtTime(.0001,now+index*.09);
+      gain.gain.exponentialRampToValueAtTime(kind === "tap" ? .035 : .055,now+index*.09+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+index*.09+.13);
+      osc.connect(gain);gain.connect(uiAudioContext.destination);
+      osc.start(now+index*.09);osc.stop(now+index*.09+.15);
+    });
+  }catch(_){/* Sound is optional; never interrupt shopping if audio is unavailable. */}
+}
+[accountSoundToggle].forEach(control=>{
+  if(control) control.addEventListener("click",()=>setSoundEnabled(!uiSoundEnabled));
+});
+syncSoundControls();
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(button && !button.disabled) playUiTone("tap");
+});
+
+// Felix Store Firebase Web App configuration
+const CLOUDINARY_CLOUD_NAME = "s8yeed7n";
+const CLOUDINARY_UPLOAD_PRESET = "Felixstore"; // Preset name is case-sensitive.
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCpKi9St-N36JP54su3bvUOe76_aKSIguk",
+  authDomain: "felixstore-78324.firebaseapp.com",
+  databaseURL: "https://felixstore-78324-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "felixstore-78324",
+  storageBucket: "felixstore-78324.firebasestorage.app",
+  messagingSenderId: "1017784400763",
+  appId: "1:1017784400763:web:131ef3dd63ad7703309bde",
+  measurementId: "G-7NNRH2SFSB"
+};
+
+let auth = null;
+let db = null;
+let firebaseReady = false;
+
+try {
+  if (!window.firebase) throw new Error("Firebase SDK files did not load. Check your internet connection and reopen the page.");
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.database();
+  firebaseReady = true;
+} catch (error) {
+  console.error(error);
+  alert("Firebase connection could not start: " + error.message);
+}
+
+// Products are loaded only from the admin-managed Firebase catalogue.
+let products = [];
+
+function readCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("felixStoreCart") || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(item => products.some(p => p.id === item.id))
+      .map(item => {
+        const product = products.find(p => p.id === item.id);
+        return {...product, qty: Math.max(1, Math.min(99, Number(item.qty) || 1))};
+      });
+  } catch (_) { return []; }
+}
+let cart = readCart();
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function money(value) { return "₹" + Number(value || 0).toLocaleString("en-IN"); }
+
+function saveCart() {
+  localStorage.setItem("felixStoreCart", JSON.stringify(cart.map(p => ({id:p.id,qty:p.qty}))));
+  updateCartCount();
+}
+function updateCartCount() {
+  const count = cart.reduce((sum,p)=>sum+p.qty,0);
+  const badge = document.getElementById("cartCount");
+  badge.textContent = count > 99 ? "99+" : String(count);
+  badge.classList.toggle("has-items", count > 0);
+}
+function stockMarkup(p){
+  if(p.stock===null) return '<span class="stock-label unset">STOCK NOT SET</span>';
+  if(p.stock<=0) return '<span class="stock-label sold">SOLD OUT</span>';
+  return `<span class="stock-label">AVAILABLE: ${p.stock}</span>`;
+}
+function displayProducts() {
+  const box = document.getElementById("products");
+  if (!products.length) {
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>No products available yet</h3><p>New products will appear here when Felix Store publishes them.</p></div>`;
+    return;
+  }
+  box.innerHTML = products.map(p => {
+    const canBuy=p.stock!==null && p.stock>0;
+    return `
+    <article class="product">
+      <button type="button" style="background:none;padding:0;width:100%;text-align:left;color:inherit" onclick="openProductDetail('${escapeHTML(p.id)}')">
+        ${p.images && p.images[0] ? `<img class="product-photo" src="${escapeHTML(p.images[0])}" alt="${escapeHTML(p.name)}">` : `<div class="product-art"></div>`}
+        <h3>${escapeHTML(p.name)}</h3>
+        <p class="price">${money(p.price)} <span class="old">${money(p.oldPrice)}</span> <small>${p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100)+"% OFF":""}</small></p>
+      </button>
+      ${stockMarkup(p)}
+      <button class="add" ${canBuy?"":"disabled"} onclick="addToCart('${escapeHTML(p.id)}')">${canBuy?"ADD TO CART":p.stock===0?"SOLD OUT":"CHECK AVAILABILITY"}</button>
+    </article>`;
+  }).join("");
+}
+async function loadProducts() {
+  try {
+    const snap = await db.ref("products").once("value");
+    products = [];
+    snap.forEach(child => {
+      const p = child.val() || {};
+      if (p.active !== false && p.name && Number(p.price) > 0) {
+        products.push({id:child.key,name:String(p.name),description:String(p.description||""),price:Number(p.price),oldPrice:Number(p.oldPrice||p.price),stock:(p.stock===undefined||p.stock===null||p.stock==="")?null:Math.max(0,Math.floor(Number(p.stock)||0)),images:Array.isArray(p.images)?p.images:[]});
+      }
+    });
+    displayProducts();
+    cart = readCart(); saveCart(); displayCart();
+    if (isAdmin()) renderAdminProducts();
+  } catch (e) {
+    console.error(e);
+    document.getElementById("products").innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load products. Please refresh later.</div>`;
+  }
+}
+function openProductDetail(id) {
+  const p = products.find(x=>x.id===id);
+  if (!p) return;
+  const pics = (p.images||[]).slice(0,3);
+  document.getElementById("productDetailContent").innerHTML = `
+    <h2>${escapeHTML(p.name)}</h2>
+    <div class="detail-gallery">${pics.map(url=>`<img src="${escapeHTML(url)}" alt="${escapeHTML(p.name)}">`).join("")}</div>
+    <p class="detail-price">${money(p.price)} <span class="old">${money(p.oldPrice)}</span> <small>${p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100)+"% OFF":""}</small></p>
+    ${stockMarkup(p)}<h3>About this product</h3><p style="line-height:1.6">${escapeHTML(p.description)}</p>
+    <button class="primary" ${p.stock!==null && p.stock>0?"":"disabled"} onclick="addToCart('${escapeHTML(p.id)}');closeProductDetail()">${p.stock!==null && p.stock>0?"ADD TO CART":p.stock===0?"SOLD OUT":"CHECK AVAILABILITY"}</button>`;
+  document.getElementById("productDetail").classList.add("open");
+}
+function closeProductDetail(){document.getElementById("productDetail").classList.remove("open");}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+  if(product.stock===null) return alert("Availability has not been set for this product yet. Please check again later.");
+  if(product.stock<=0) return alert("Sorry, this product is sold out.");
+  const existing = cart.find(p => p.id === id);
+  if(existing && existing.qty>=product.stock) return alert("You cannot add more than the available stock.");
+  if (existing) existing.qty = Math.min(product.stock, existing.qty + 1);
+  else cart.push({...product,qty:1});
+  saveCart(); displayCart();
+  alert("Added to your cart.");
+}
+function changeQty(id, amount) {
+  const item = cart.find(p => p.id === id);
+  if (!item) return;
+  const liveProduct=products.find(p=>p.id===id);
+  const available=liveProduct?liveProduct.stock:item.stock;
+  if(amount>0 && (available===null || available===undefined || item.qty>=available)){
+    return alert(available===0?"This product is sold out.":"Only the available stock can be ordered.");
+  }
+  item.qty += amount;
+  if (item.qty <= 0) cart = cart.filter(p => p.id !== id);
+  saveCart(); displayCart();
+}
+function removeItem(id) {
+  cart = cart.filter(p => p.id !== id);
+  saveCart(); displayCart();
+}
+function displayCart() {
+  const box = document.getElementById("cartContent");
+  if (!cart.length) {
+    box.innerHTML = `<div class="empty"><div class="symbol"><i class="nav-icon icon-cart" aria-hidden="true"></i></div><h3>Your cart is empty</h3><p>Browse the products and add something you need.</p><button class="primary" onclick="showPage('home')">SHOP NOW</button></div>`;
+    return;
+  }
+  const total = cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+  box.innerHTML = cart.map(p => `
+    <div class="cart-item">
+      <div class="cart-art">${p.images && p.images[0] ? `<img src="${escapeHTML(p.images[0])}" alt="${escapeHTML(p.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:9px">` : `<span class="css-product art-${p.art||""}"></span>`}</div>
+      <div class="cart-info">
+        <h3>${escapeHTML(p.name)}</h3><b>${money(p.price)}</b>
+        <div class="quantity">
+          <button aria-label="Decrease quantity" onclick="changeQty('${p.id}',-1)">−</button>
+          <span>${p.qty}</span>
+          <button aria-label="Increase quantity" ${p.stock!==null && p.qty>=p.stock?"disabled":""} onclick="changeQty('${p.id}',1)">+</button>
+        </div>
+        <button class="remove" onclick="removeItem('${p.id}')">Remove</button>
+      </div>
+    </div>`).join("") + `
+    <div class="summary">
+      <h3>Price details</h3>
+      <div><span>Subtotal</span><b>${money(total)}</b></div>
+      <div><span>Delivery charge</span><b>To be confirmed</b></div>
+      <hr><div><b>Product total</b><b>${money(total)}</b></div>
+      <p class="muted">Delivery charges, stock and final prices must be confirmed before fulfilment.</p>
+      <button class="orange" onclick="checkout()">PLACE ORDER</button>
+    </div>`;
+}
+function showPage(page, button) {
+  if(page==="admin" && !isAdmin()){alert("Admin access is restricted.");return;}
+  document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === page));
+  document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+  const nav = button || document.querySelector(`.nav-btn[data-page="${page}"]`);
+  if (nav) nav.classList.add("active");
+  if (page === "cart") displayCart();
+  if (page === "admin") loadAdminRequests();
+  if (page === "orders") { if (auth && auth.currentUser) loadOrders(); else document.getElementById("myOrders").innerHTML = `<div class="empty">Please log in to view your orders.<button class="primary" onclick="showPage('account')">GO TO ACCOUNT</button></div>`; }
+  window.scrollTo(0,0);
+}
+
+// GPS permission and reverse geocoding. Location is only used after the customer taps the button.
+function autoLocation() {
+  const message = document.getElementById("locationMessage");
+  if (!window.isSecureContext) {
+    message.textContent = "Location requires a secure HTTPS website. Open this page from an HTTPS host, then try again.";
+    return;
+  }
+  if (!navigator.geolocation) {
+    message.textContent = "This browser does not provide location access. Enter your address and PIN manually.";
+    return;
+  }
+  message.textContent = "Requesting your location…";
+  navigator.geolocation.getCurrentPosition(async position => {
+    try {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`);
+      if (!response.ok) throw new Error("Address lookup service is unavailable.");
+      const data = await response.json();
+      const parts = [data.neighbourhood, data.locality, data.city, data.principalSubdivision]
+        .filter(Boolean).map(x=>String(x).trim());
+      const unique = [...new Set(parts)];
+      const address = unique.slice(0,3).join(", ");
+      if (address) document.getElementById("signupAddress").value = address;
+          message.textContent = "Location found. Review the suggested street address. Zokhawthar PIN 796321 is fixed.";
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Could not convert your location into an address. Please enter the address and PIN manually.";
+    }
+  }, error => {
+    const messages = {
+      1:"Location permission was denied. You can enter your address and PIN manually.",
+      2:"Your location could not be determined. Try again or enter the details manually.",
+      3:"The location request timed out. Try again."
+    };
+    message.textContent = messages[error.code] || "Location is unavailable. Enter your details manually.";
+  }, {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+document.getElementById("locationButton").addEventListener("click", autoLocation);
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (label) button.textContent = busy ? "PLEASE WAIT…" : label;
+}
+
+document.getElementById("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!firebaseReady) return alert("Firebase is not connected. Check your internet connection and Firebase setup.");
+  const button = document.getElementById("signupButton");
+  const name = document.getElementById("signupName").value.trim();
+  const phone = document.getElementById("signupPhone").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const address = document.getElementById("signupAddress").value.trim();
+  const pin = "796321";
+  if (!name || !phone || !email || !password || !address) {
+    return alert("Complete all required fields.");
+  }
+  setBusy(button,true);
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email,password);
+    await db.ref("users/" + result.user.uid).set({
+      name, phone, email:result.user.email, address,
+      city:"Zokhawthar", state:"Mizoram", pin:"796321",
+      createdAt:firebase.database.ServerValue.TIMESTAMP
+    });
+    document.getElementById("signupForm").reset();
+    alert("Your Felix Store account has been created.");
+    showPage("account");
+  } catch (error) {
+    alert("Signup failed: " + error.message);
+  } finally { setBusy(button,false,"CREATE ACCOUNT"); }
+});
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!firebaseReady) return alert("Firebase is not connected.");
+  try {
+    await auth.signInWithEmailAndPassword(
+      document.getElementById("loginEmail").value.trim(),
+      document.getElementById("loginPassword").value
+    );
+    alert("Login successful.");
+    showPage("account");
+  } catch (error) { alert("Login failed: " + error.message); }
+});
+
+document.getElementById("resetButton").addEventListener("click", async () => {
+  if (!firebaseReady) return alert("Firebase is not connected.");
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) return alert("Enter your email address in the login field first.");
+  try {
+    await auth.sendPasswordResetEmail(email);
+    alert("Password reset email sent. Check your inbox.");
+  } catch (error) { alert(error.message); }
+});
+
+async function loadProfile(user) {
+  const snap = await db.ref("users/" + user.uid).get();
+  const data = snap.val() || {};
+  document.getElementById("profileName").textContent = data.name || "Customer";
+  document.getElementById("profileEmail").textContent = user.email || "";
+  document.getElementById("profilePhone").textContent = data.phone || "";
+
+}
+
+if (firebaseReady) {
+  auth.onAuthStateChanged(async user => {
+    document.getElementById("loggedOut").classList.toggle("hidden",!!user);
+    document.getElementById("loggedIn").classList.toggle("hidden",!user);
+    updateAdminVisibility();
+    if (!user) return;
+    try { await loadProfile(user); updateAdminVisibility(); if(isAdmin()) loadAdminRequests(); }
+    catch (error) { console.error(error); alert("Could not load your account: " + error.message); }
+  });
+}
+
+async function checkout() {
+  const user = auth && auth.currentUser;
+  if (!user) { alert("Please log in before placing an order."); showPage("account"); return; }
+  if (!cart.length) return alert("Your cart is empty.");
+  for(const item of cart){const live=products.find(p=>p.id===item.id);if(!live||live.stock===null||live.stock<item.qty)return alert(`${item.name} does not have enough available stock. Please update your cart or contact the store.`);}
+  const preview = cart.map(p => `${p.name} × ${p.qty}`).join("\\n");
+  const estimatedTotal = cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+  if (!confirm(`Please confirm your order:\\n\\n${preview}\\n\\nProduct total: ${money(estimatedTotal)}\\n\\nDo you really want to place this order?`)) return;
+  try {
+    const profileSnap = await db.ref("users/" + user.uid).get();
+    const profile = profileSnap.val();
+    if (!profile || !profile.name || !profile.phone || !profile.address || !/^\d{6}$/.test(String(profile.pin || ""))) {
+      alert("Please complete your delivery address in Account.");
+      showPage("account"); return;
+    }
+    // This is a display estimate only, not a courier-confirmed delivery date.
+    const deliveryDays = Math.floor(Math.random() * 9) + 7;
+    const deliveryDate = new Date();
+    deliveryDate.setDate(deliveryDate.getDate() + deliveryDays);
+    const items = cart.map(p => ({id:p.id,name:p.name,price:p.price,quantity:p.qty,image:(p.images||[])[0]||"",images:Array.isArray(p.images)?p.images.slice(0,3):[]}));
+    const total = items.reduce((sum,item)=>sum+item.price*item.quantity,0);
+    const order = {
+      customer:{name:profile.name,phone:profile.phone,address:profile.address,city:"Zokhawthar",state:"Mizoram",pin:String(profile.pin)},
+      items,total,deliveryDays,estimatedDelivery:deliveryDate.toISOString(),
+      status:"Order Placed",createdAt:firebase.database.ServerValue.TIMESTAMP
+    };
+    const orderRef = db.ref("orders/" + user.uid).push();
+    await orderRef.set(order);
+    cart = []; saveCart(); displayCart();
+    alert("Order request submitted. Estimated delivery window: " + deliveryDays + " days. The store must confirm stock, final price and delivery.");
+    showPage("orders");
+    await loadOrders();
+  } catch (error) {
+    alert("Could not submit order: " + error.message);
+  }
+}
+
+function formatRemaining(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  const h=Math.floor(total/3600), m=Math.floor((total%3600)/60), s=total%60;
+  return `${h}h ${m}m ${s}s`;
+}
+function refreshRefusalCountdowns(){
+  document.querySelectorAll(".refusal-countdown").forEach(el=>{
+    const remaining=Number(el.dataset.until||0)-Date.now();
+    el.textContent=formatRemaining(remaining);
+    if(remaining<=0){const card=el.closest(".order");if(card)card.remove();}
+  });
+}
+setInterval(refreshRefusalCountdowns,1000);
+
+async function loadOrders() {
+  const user = auth && auth.currentUser;
+  const box = document.getElementById("myOrders");
+  if (!user || !box) return;
+  box.textContent = "Loading orders…";
+  try {
+    const snap = await db.ref("orders/" + user.uid).orderByChild("createdAt").once("value");
+    if (!snap.exists()) { box.innerHTML = `<div class="empty">You have not placed any orders yet.<button class="primary" onclick="showPage('home')">START SHOPPING</button></div>`; return; }
+    const orders = [];
+    snap.forEach(child => {
+      const order = {id:child.key,...child.val()};
+      const status = String(order.status || "").toLowerCase();
+      const refusalUntil = Number(order.visibleUntil || (Number(order.refusedAt||0) + 24*60*60*1000));
+      const expiredRefusal = status === "order problem" && refusalUntil <= Date.now();
+      if(status === "order problem" && !order.visibleUntil && refusalUntil) order.visibleUntil=refusalUntil;
+      if (!["cancelled", "cancellation requested", "delivered"].includes(status) && !expiredRefusal) orders.push(order);
+    });
+    orders.reverse();
+    if (!orders.length) { box.innerHTML = `<div class="empty">No active orders. Your submitted cancellation requests are saved for the store.<button class="primary" onclick="showPage('home')">CONTINUE SHOPPING</button></div>`; return; }
+    box.innerHTML = orders.map(order => {
+      const safeItems = Array.isArray(order.items) ? order.items.map(item =>
+        `<span style="display:inline-flex;align-items:center;gap:8px;margin:4px 10px 4px 0">${item.image ? `<img src="${escapeHTML(item.image)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:7px">` : ""}<span>${escapeHTML(item.name)} × ${Number(item.quantity)||0}</span></span>`).join("") : "Order details unavailable";
+      const customer = order.customer || {};
+      const date = order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString("en-IN") : "To be confirmed";
+      const cancelled = String(order.status || "").toLowerCase() === "cancelled";
+      const currentStatus = String(order.status || "").toLowerCase();
+      const problemRemaining = Math.max(0, Number(order.visibleUntil || (Number(order.refusedAt||0)+24*60*60*1000)) - Date.now());
+      const problemHours = Math.ceil(problemRemaining/3600000);
+      const problemNote = currentStatus === "order problem" ? `<div class="refused-note"><strong>Order problem</strong><p>${escapeHTML(order.adminMessage || "The store could not accept this order.")}</p><p>Time remaining: <strong class="refusal-countdown" data-until="${Number(order.visibleUntil)||0}">${formatRemaining(problemRemaining)}</strong></p></div>` : "";
+      const canCancel = !cancelled && !order.cancellationRejected && ["order placed","pending","confirmed"].includes(currentStatus);
+      const cancelPanel = canCancel ? `
+        <div class="cancel-box">
+          <strong>Cancel this order</strong>
+          <label for="cancelReason-${escapeHTML(order.id)}">Reason</label>
+          <select id="cancelReason-${escapeHTML(order.id)}">
+            <option value="">Choose a valid reason</option>
+            <option value="Duplicate order">Duplicate order</option>
+            <option value="Wrong product ordered">Wrong product ordered</option>
+            <option value="Incorrect delivery address or contact details">Incorrect delivery address or contact details</option>
+            <option value="Payment problem">Payment problem</option>
+            <option value="Delivery estimate does not work">Delivery estimate does not work</option>
+          </select>
+          <label for="cancelDetails-${escapeHTML(order.id)}">Explain briefly (at least 20 characters)</label>
+          <textarea id="cancelDetails-${escapeHTML(order.id)}" maxlength="300" placeholder="Please explain why you need to cancel..."></textarea>
+          <button class="cancel-btn" type="button" onclick="cancelOrder('${escapeHTML(order.id)}')">REQUEST CANCELLATION</button>
+          <p class="muted">Cancellation is available only while the order is still marked Order Placed or Pending. Once processing starts, contact the store.</p>
+        </div>` : "";
+      return `<article class="order">
+        <strong>Order #${escapeHTML(order.id.slice(-8))}</strong>
+        <p class="${cancelled ? "cancelled" : "status"}">${cancelled ? "Cancelled" : escapeHTML(order.status || "Order received")}</p>
+        <p>Items: ${safeItems}</p>
+        ${problemNote}
+        <p>Product total: ${money(order.total)}</p>
+        <p>Estimated delivery: ${Number(order.deliveryDays)||0} days (${escapeHTML(date)})</p>
+        <p>Deliver to: ${escapeHTML(customer.name || "")}, ${escapeHTML(customer.address || "")}, Zokhawthar, Mizoram - 796321</p>
+        ${order.cancellationRejected ? `<div class="refused-note"><strong>Cancellation request declined</strong><p>${escapeHTML(order.cancellationAdminMessage || "The store cannot cancel this order. Please contact the store if you need help.")}</p></div>` : ""}
+        ${cancelled ? `<p><strong>Cancellation reason:</strong> ${escapeHTML(order.cancellationReason || "Not provided")}</p>` : cancelPanel}
+      </article>`;
+    }).join("");
+  } catch (error) {
+    box.textContent = "Could not load orders: " + error.message;
+  }
+}
+
+async function cancelOrder(orderId) {
+  const user = auth && auth.currentUser;
+  if (!user) return alert("Please log in first.");
+  const reasonEl = document.getElementById("cancelReason-" + orderId);
+  const detailsEl = document.getElementById("cancelDetails-" + orderId);
+  const reason = reasonEl ? reasonEl.value : "";
+  const details = detailsEl ? detailsEl.value.trim() : "";
+  const allowedReasons = [
+    "Duplicate order",
+    "Wrong product ordered",
+    "Incorrect delivery address or contact details",
+    "Payment problem",
+    "Delivery estimate does not work"
+  ];
+  if (!allowedReasons.includes(reason)) return alert("Choose one of the listed order-related reasons.");
+  if (details.length < 20) return alert("Please explain the reason in at least 20 characters so the store can understand the request.");
+  if (!confirm("Submit this cancellation request?")) return;
+  try {
+    const ref = db.ref("orders/" + user.uid + "/" + orderId);
+    const snap = await ref.get();
+    if (!snap.exists()) return alert("This order could not be found.");
+    const order = snap.val();
+    if (!["order placed","pending"].includes(String(order.status || "").toLowerCase())) {
+      return alert("This order can no longer be cancelled here because its status has changed.");
+    }
+    await ref.update({
+      status:"Cancellation Requested",
+      cancellationReason:reason,
+      cancellationDetails:details,
+      cancellationRequestedAt:firebase.database.ServerValue.TIMESTAMP
+    });
+    alert("Cancellation request submitted successfully. This order is now hidden from your active orders and saved for the store admin to review.");
+    await loadOrders();
+  } catch (error) {
+    alert("Could not cancel the order: " + error.message);
+  }
+}
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  try { await auth.signOut(); alert("You have logged out."); showPage("home"); }
+  catch (error) { alert(error.message); }
+});
+
+document.getElementById("anotherAccountButton").addEventListener("click", async () => {
+  const confirmed = confirm("To create another account, you must log out of this account first. Continue?");
+  if (!confirmed) return;
+  try {
+    await auth.signOut();
+    document.getElementById("signupForm").reset();
+    document.getElementById("loginForm").reset();
+    showPage("account");
+    window.scrollTo(0,0);
+  } catch (error) { alert("Could not switch accounts: " + error.message); }
+});
+
+
+const ADMIN_EMAIL = "laldinglian900@gmail.com";
+function isAdmin(){return !!(auth && auth.currentUser && String(auth.currentUser.email||"").toLowerCase()===ADMIN_EMAIL);}
+function updateAdminVisibility(){
+  const allowed=isAdmin();
+  document.getElementById("adminTop").style.display=allowed?"block":"none";
+  if(!allowed && document.getElementById("admin").classList.contains("active")) showPage("home");
+}
+async function requireAdmin(){
+  if(!isAdmin()){alert("Admin access is restricted.");showPage("home");return false;}
+  return true;
+}
+async function renderAdminProducts(){
+  const box=document.getElementById("adminProducts");
+  if(!isAdmin()||!box)return;
+  try{
+    const snap=await db.ref("products").once("value");
+    if(!snap.exists()){box.innerHTML='<p class="muted">No products have been added yet.</p>';return;}
+    let published="", unpublished="";
+    snap.forEach(ch=>{
+      const p=ch.val()||{}, active=p.active!==false;
+      const stockSet=p.stock!==undefined && p.stock!==null && p.stock!=="";
+      const stock=stockSet?Math.max(0,Math.floor(Number(p.stock)||0)):null;
+      const stockText=stock===null?"Stock not set":stock===0?"SOLD OUT":`${stock} available`;
+      const row=`<div class="admin-row"><strong>${escapeHTML(p.name||"Product")}</strong><p>${money(p.price)} · ${escapeHTML(p.description||"")}</p><p><b>Stock:</b> ${stockText}</p><div class="stock-edit"><input id="stock-${escapeHTML(ch.key)}" type="number" min="0" step="1" value="${stock===null?"":stock}" placeholder="Quantity" aria-label="Available quantity"><button type="button" onclick="updateProductStock('${escapeHTML(ch.key)}')">SAVE STOCK</button></div><button class="${active?"refuse":"accept"}" onclick="${active?"unpublishProduct":"republishProduct"}('${escapeHTML(ch.key)}')">${active?"UNPUBLISH":"REPUBLISH"}</button></div>`;
+      if(active) published+=row; else unpublished+=row;
+    });
+    box.innerHTML=`<h3>Published products</h3>${published||'<p class="muted">No published products.</p>'}<h3 style="margin-top:18px">Unpublished products</h3>${unpublished||'<p class="muted">No unpublished products.</p>'}`;
+  }catch(e){box.textContent="Could not load products: "+e.message;}
+}
+async function updateProductStock(id){
+  if(!await requireAdmin())return;
+  const input=document.getElementById("stock-"+id);
+  const value=Number(input&&input.value);
+  if(!input||input.value.trim()===""||!Number.isInteger(value)||value<0)return alert("Enter a whole-number stock quantity. Use 0 for sold out.");
+  try{
+    await db.ref("products/"+id).update({stock:value,stockUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+    await loadProducts();
+    await renderAdminProducts();
+    alert(value===0?"Product marked as sold out.":"Stock updated: "+value+" available.");
+  }catch(e){alert("Could not update stock: "+e.message);}
+}
+async function loadAdminRequests(){
+  if(!await requireAdmin())return;
+  const ordersBox=document.getElementById("adminOrders"), cancelBox=document.getElementById("adminCancellations");
+  ordersBox.textContent="Loading…";cancelBox.textContent="Loading…";
+  try{
+    const snap=await db.ref("orders").once("value");
+    let orderHtml="", cancelHtml="";
+    snap.forEach(userNode=>{
+      userNode.forEach(orderNode=>{
+        const o=orderNode.val()||{}, uid=userNode.key, oid=orderNode.key, c=o.customer||{};
+        const items=(o.items||[]).map(i=>`${i.image?`<img src="${escapeHTML(i.image)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">`:""}${escapeHTML(i.name)} × ${Number(i.quantity)||0}`).join(" · ");
+        const base=`<strong>Order #${escapeHTML(oid.slice(-8))}</strong><p>${escapeHTML(c.name||"")} · ${escapeHTML(c.phone||"")} · ${escapeHTML(c.address||"")}, Zokhawthar</p><p>${items}</p><p>Total: ${money(o.total)}</p>`;
+        if(String(o.status||"").toLowerCase()==="cancellation requested"){
+          cancelHtml+=`<div class="admin-row">${base}<span class="request-tag">CANCELLATION REQUEST</span><p><b>Reason:</b> ${escapeHTML(o.cancellationReason||"")}</p><p>${escapeHTML(o.cancellationDetails||"")}</p><div class="admin-actions"><button class="accept" onclick="reviewCancellation('${escapeHTML(uid)}','${escapeHTML(oid)}','accept')">ACCEPT</button><button class="refuse" onclick="reviewCancellation('${escapeHTML(uid)}','${escapeHTML(oid)}','refuse')">REFUSE</button></div></div>`;
+        } else if(["order placed","pending","confirmed"].includes(String(o.status||"").toLowerCase())){
+          const eta=o.estimatedDelivery?new Date(o.estimatedDelivery).toLocaleDateString("en-IN"):"Not set";
+          orderHtml+=`<div class="admin-row">${base}<span class="request-tag">ORDER REQUEST</span><p><b>Estimated arrival:</b> ${escapeHTML(eta)} (${Number(o.deliveryDays)||"—"} days)</p><p>Status: ${escapeHTML(o.status||"Order Placed")}</p><div class="admin-actions"><button class="accept" onclick="markArrived('${escapeHTML(uid)}','${escapeHTML(oid)}')">ARRIVED / DELIVERED</button><button class="refuse" onclick="refuseOrder('${escapeHTML(uid)}','${escapeHTML(oid)}')">REFUSE ORDER</button></div></div>`;
+        }
+      });
+    });
+    ordersBox.innerHTML=orderHtml||'<p class="muted">No new order requests.</p>';
+    cancelBox.innerHTML=cancelHtml||'<p class="muted">No cancellation requests.</p>';
+    await renderAdminProducts();
+  }catch(e){ordersBox.textContent="Could not load requests: "+e.message;cancelBox.textContent="";}
+}
+async function markArrived(uid,oid){
+  if(!await requireAdmin())return;
+  if(!confirm("Mark this order as arrived and delivered? It will disappear from the customer's active order list."))return;
+  try{
+    await db.ref(`orders/${uid}/${oid}`).update({status:"Delivered",deliveredAt:firebase.database.ServerValue.TIMESTAMP});
+    await loadAdminRequests();
+    alert("Order marked as delivered.");
+  }catch(e){alert("Could not update order: "+e.message);}
+}
+async function refuseOrder(uid,oid){
+  if(!await requireAdmin())return;
+  const message=prompt("Explain the order problem for the customer:");
+  if(!message||message.trim().length<8)return alert("Please enter a clear message of at least 8 characters.");
+  if(!confirm("Refuse this order? The customer will see your message for 24 hours."))return;
+  try{
+    await db.ref(`orders/${uid}/${oid}`).update({
+      status:"Order Problem",adminMessage:message.trim(),
+      refusedAt:firebase.database.ServerValue.TIMESTAMP,
+      visibleUntil:Date.now()+24*60*60*1000
+    });
+    await loadAdminRequests();
+    alert("Order refused. The customer will see the reason for 24 hours.");
+  }catch(e){alert("Could not refuse order: "+e.message);}
+}
+async function reviewCancellation(uid,oid,decision){
+  if(!await requireAdmin())return;
+  const ref=db.ref(`orders/${uid}/${oid}`);
+  try{
+    const snap=await ref.once("value");if(!snap.exists())return alert("Order not found.");
+    const o=snap.val()||{};
+    if(String(o.status||"").toLowerCase()!=="cancellation requested")return alert("This request has already been reviewed.");
+    if(decision==="accept"){
+      if(!confirm("Accept cancellation? The order will be marked Cancelled and removed from the active admin order chart."))return;
+      await ref.update({status:"Cancelled",cancellationReviewedAt:firebase.database.ServerValue.TIMESTAMP,cancellationReviewedBy:ADMIN_EMAIL});
+    }else{
+      const msg=prompt("Enter a clear message explaining why cancellation is refused:");
+      if(!msg||msg.trim().length<8)return alert("Please enter a helpful explanation of at least 8 characters.");
+      await ref.update({status:"Order Placed",cancellationRejected:true,cancellationAdminMessage:msg.trim(),cancellationReviewedAt:firebase.database.ServerValue.TIMESTAMP,cancellationReviewedBy:ADMIN_EMAIL});
+    }
+    await loadAdminRequests();
+    alert(decision==="accept"?"Cancellation accepted.":"Cancellation refused. The customer will see your message.");
+  }catch(e){alert("Could not update cancellation: "+e.message);}
+}
+async function compressImageToBlob(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Could not read the selected photo. Please choose it again."));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error("This file is not a supported image. Try JPG or PNG."));
+      img.onload=()=>{
+        try{
+          const max=1400, scale=Math.min(1,max/Math.max(img.width,img.height));
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=canvas.getContext("2d");
+          if(!ctx) throw new Error("Your browser could not process this photo.");
+          ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          canvas.toBlob(blob=>{
+            if(!blob) return reject(new Error("Could not compress this photo. Please try another image."));
+            if(blob.size>5*1024*1024) return reject(new Error("A compressed photo is over 5 MB. Please choose a smaller photo."));
+            resolve(blob);
+          },"image/jpeg",0.78);
+        }catch(e){reject(e);}
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadImageToCloudinary(file,index,total,message){
+  const blob=await compressImageToBlob(file);
+  const formData=new FormData();
+  formData.append("file",blob,`felix-product-${Date.now()}-${index+1}.jpg`);
+  formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+  message.textContent=`Uploading photo ${index+1} of ${total}…`;
+  const response=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{
+    method:"POST",
+    body:formData
+  });
+  let result={};
+  try{result=await response.json();}catch(_){}
+  if(!response.ok || !result.secure_url){
+    const detail=result.error&&result.error.message?result.error.message:`Cloudinary returned HTTP ${response.status}.`;
+    throw new Error(detail+" Check that the unsigned preset is enabled and named exactly Felixstore.");
+  }
+  return result.secure_url;
+}
+
+document.getElementById("productForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!await requireAdmin())return;
+  const name=document.getElementById("productName").value.trim(), description=document.getElementById("productDescription").value.trim();
+  const price=Number(document.getElementById("productPrice").value), oldPrice=Number(document.getElementById("productOldPrice").value);
+  const stock=Number(document.getElementById("productStock").value);
+  const files=[...document.getElementById("productImages").files], button=document.getElementById("uploadProductButton"), message=document.getElementById("productUploadMessage");
+  if(files.length<1||files.length>3){message.textContent="Choose between 1 and 3 product photos.";return;}
+  if(!name||!description||price<=0||oldPrice<price||!Number.isInteger(stock)||stock<0)return alert("Enter product details, valid prices, and a whole-number stock quantity (zero is allowed).");
+  if(files.some(f=>!f.type.startsWith("image/")||f.size>12*1024*1024)){message.textContent="Each original photo must be an image under 12 MB.";return;}
+  button.disabled=true;
+  try{
+    const images=[];
+    for(let i=0;i<files.length;i++){
+      images.push(await uploadImageToCloudinary(files[i],i,files.length,message));
+    }
+    message.textContent="Saving product details…";
+    const productRef=db.ref("products").push();
+    await productRef.set({name,description,price,oldPrice,stock,images,active:true,createdAt:firebase.database.ServerValue.TIMESTAMP});
+    ev.target.reset();message.textContent="Product published successfully.";playUiTone("success");
+    await loadProducts();await renderAdminProducts();
+  }catch(e){message.textContent="Upload failed: "+(e&&e.message?e.message:String(e));}
+  finally{button.disabled=false;}
+});
+async function unpublishProduct(id){
+  if(!await requireAdmin())return;
+  if(!confirm("Unpublish this product? It will disappear from the shop but remain in your Unpublished Products list."))return;
+  try{await db.ref("products/"+id).update({active:false});await loadProducts();await renderAdminProducts();}
+  catch(e){alert("Could not unpublish product: "+e.message);}
+}
+async function republishProduct(id){
+  if(!await requireAdmin())return;
+  try{await db.ref("products/"+id).update({active:true});await loadProducts();await renderAdminProducts();}
+  catch(e){alert("Could not republish product: "+e.message);}
+}
+
+if(firebaseReady){loadProducts();}
+displayProducts();
+displayCart();
+updateCartCount();
+</script>
+
+<script>
+(function(){
+  const intro=document.getElementById("felixIntro");
+  if(!intro)return;
+  const finish=()=>{intro.classList.add("intro-leave");setTimeout(()=>intro.remove(),650);};
+  // Short cinematic reveal, then hand off to the shop.
+  window.setTimeout(finish,3000);
+  // Keep the intro from trapping users if the page is backgrounded.
+  intro.addEventListener("click",finish,{once:true});
+})();
+</script>
+
+</body>
+</html>
